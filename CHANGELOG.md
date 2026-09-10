@@ -5,6 +5,44 @@ All notable changes to Dbcube binaries will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.0.0] - 2026-09-10
+
+Primer release del stack **Data + AI**: los motores pasan a entender columnas
+vectoriales. Incluye además todo lo de v1.1.2 y v1.1.3, que se construyeron pero
+nunca llegaron a publicarse como release.
+
+### Query Engine
+#### Added
+- `sessionIdleTimeoutMs`: las conexiones huérfanas se reciclan en lugar de
+  acumularse (el caso que rompía contenedores en crash-loop). Por defecto
+  300000 ms; en PostgreSQL se aplica como `SET idle_session_timeout`, y un ping
+  periódico (timeout/3) mantiene vivas las sesiones en uso.
+
+#### Note
+- El motor no necesitó cambios para lo vectorial: los embeddings viajan por el
+  camino `raw()` de siempre con casts `$n::text::vector`.
+
+### Schema Engine
+#### Added
+- Tipos de columna `vector` y `blob` en `.cube`. Una columna `vector` se
+  materializa en PostgreSQL como `vector(<dimension>)`, precedida de
+  `CREATE EXTENSION IF NOT EXISTS vector` y seguida de un índice ANN
+  (`hnsw` por defecto, o `ivfflat`) con la opclass derivada de la métrica:
+  cosine → `vector_cosine_ops`, euclidean → `vector_l2_ops`,
+  dotProduct → `vector_ip_ops`.
+- Tabla de configuración `dbcube_vectors_config`: persiste dimensión, métrica,
+  tipo de índice, columnas de origen (`from`), modelo y modo de sincronización
+  por cada columna vectorial. Es lo que permite al ORM auto-embeber en
+  insert/update sin que el usuario escriba el vector a mano.
+- Ambos generadores, `fresh` y `refresh`, emiten las acciones vectoriales.
+
+#### Fixed
+- `.dbcube/config.db` se crea siempre al ejecutar (antes faltaba en proyectos
+  nuevos y rompía los triggers). Venía de v1.1.2, sin publicar hasta ahora.
+- Seeder de PostgreSQL, autoincrement y el orden de drop en `fresh`.
+
+---
+
 ## [3.2.1] - 2025-12-10
 
 ### Query Engine
