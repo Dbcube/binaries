@@ -5,11 +5,12 @@ All notable changes to Dbcube binaries will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [v2.0.0] - 2026-09-10
+## [v2.1.0] - 2026-09-12
 
 Primer release del stack **Data + AI**: los motores pasan a entender columnas
-vectoriales. Incluye además todo lo de v1.1.2 y v1.1.3, que se construyeron pero
-nunca llegaron a publicarse como release.
+vectoriales. Recoge además todo lo de las líneas v1.1.2, v1.1.3 y v2.0.0, que
+se construyeron pero nunca llegaron a publicarse, y los arreglos que salieron
+al aplicar un esquema real de producción sobre PostgreSQL.
 
 ### Query Engine
 #### Added
@@ -34,11 +35,18 @@ nunca llegaron a publicarse como release.
   tipo de índice, columnas de origen (`from`), modelo y modo de sincronización
   por cada columna vectorial. Es lo que permite al ORM auto-embeber en
   insert/update sin que el usuario escriba el vector a mano.
-- Ambos generadores, `fresh` y `refresh`, emiten las acciones vectoriales.
 
 #### Fixed
+- **`defaultValue` en columnas boolean rompía PostgreSQL.** Se generaba
+  `DEFAULT 0`, que PostgreSQL rechaza porque tiene un BOOLEAN real y no castea
+  desde integer. Ahora emite `DEFAULT TRUE`/`DEFAULT FALSE` en PostgreSQL y
+  mantiene `1`/`0` en MySQL y SQLite.
+- **`@meta` sin `description` generaba SQL inválido.** El nombre de la tabla
+  salía vacío y el motor emitía `CREATE TABLE  (...)`. `description` vuelve a
+  ser opcional, las propiedades admiten cualquier orden, y un nombre ausente es
+  ahora un error claro al parsear.
 - `.dbcube/config.db` se crea siempre al ejecutar (antes faltaba en proyectos
-  nuevos y rompía los triggers). Venía de v1.1.2, sin publicar hasta ahora.
+  nuevos y rompía los triggers).
 - Seeder de PostgreSQL, autoincrement y el orden de drop en `fresh`.
 
 ---
