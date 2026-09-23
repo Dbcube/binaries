@@ -1,5 +1,12 @@
 [
   {
+    "date_published": "2026-09-23",
+    "name": "query-engine",
+    "version": "v2.1.1",
+    "platforms": ["windows-x64", "linux-x64", "macos-x64", "macos-arm64"],
+    "download_url": "https://github.com/Dbcube/binaries/releases/download/query-engine/query-engine-v2.1.1-{platform}.zip"
+  },
+  {
     "date_published": "2026-09-12",
     "name": "query-engine",
     "version": "v2.1.0",
