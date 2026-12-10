@@ -1,5 +1,12 @@
 [
   {
+    "date_published": "2026-12-10",
+    "name": "schema-engine",
+    "version": "v2.1.2",
+    "platforms": ["windows-x64", "linux-x64", "macos-x64", "macos-arm64"],
+    "download_url": "https://github.com/Dbcube/binaries/releases/download/schema-engine/schema-engine-v2.1.2-{platform}.zip"
+  },
+  {
     "date_published": "2026-09-12",
     "name": "schema-engine",
     "version": "v2.1.0",

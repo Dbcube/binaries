@@ -5,6 +5,40 @@ All notable changes to Dbcube binaries will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.1.2] - 2026-12-10
+
+Conexiones bajo demanda: un proceso sin tráfico ya no retiene conexiones, y una
+conexión que cierra el servidor o la red se reemplaza sola en vez de dejar el
+proceso dando `connection closed` hasta reiniciarlo (lo que, reinicio tras
+reinicio, acababa agotando `max_connections`).
+
+### Query Engine
+#### Changed
+- `minConnections` pasa a `0` por defecto (antes 2; SQLite 1) e
+  `idleTimeoutMs` a `60000` (antes 1 h), en todos los motores. `idleTimeoutMs`
+  se mantiene siempre por debajo de `sessionIdleTimeoutMs`.
+- PostgreSQL: las conexiones compartidas se abren al necesitarlas (se reutiliza
+  la libre y se abre otra solo si todas están ocupadas, hasta `maxConnections`)
+  y se cierran tras `idleTimeoutMs` sin uso, también en el pool de
+  transacciones. Se elimina el ping de keep-alive.
+- PostgreSQL: se respeta el `application_name` de la URL (`<nombre>` y
+  `<nombre>-tx`); sin él, `dbcube` / `dbcube-tx` como antes.
+- MongoDB: `minConnections`, `maxConnections` e `idleTimeoutMs` se aplican al
+  pool del driver.
+
+#### Fixed
+- PostgreSQL: una conexión compartida cerrada por el servidor, un proxy o la red
+  se quedaba en el pool para siempre; ahora se reemplaza en la siguiente query.
+- PostgreSQL: `minConnections`, `idleTimeoutMs` y `acquireTimeoutMs` se
+  ignoraban.
+- PostgreSQL: TCP keepalive (30 s / 10 s / 3 reintentos) para detectar en ~1 min
+  un servidor o red caídos.
+
+### Schema Engine
+#### Fixed
+- Las conexiones a PostgreSQL llevan nombre (`dbcube-schema`, o el
+  `application_name` de la URL) y el pool se limita a 2 conexiones.
+
 ## [v2.1.0] - 2026-09-12
 
 Primer release del stack **Data + AI**: los motores pasan a entender columnas
