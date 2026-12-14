@@ -5,6 +5,24 @@ All notable changes to Dbcube binaries will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.1.3] - 2026-12-14
+
+SQL crudo con `?` y `$1` en todas las bases, y el motor deja de imprimir su
+banner de inserción masiva en la salida de tu aplicación. Solo cambia el
+query-engine; el schema-engine sigue en v2.1.2.
+
+### Query Engine
+#### Fixed
+- `db.raw()` con placeholders `?` fallaba en PostgreSQL (desde la migración a
+  `tokio-postgres` el SQL llegaba tal cual y PostgreSQL solo entiende `$n`); con
+  `$n` fallaba en MySQL y SQLite. Ahora el motor reescribe los placeholders al
+  estilo nativo de cada base, en consultas sueltas y dentro de transacciones:
+  `?` → `$1, $2…` en PostgreSQL y `$n` → `?` en MySQL/SQLite, reordenando y
+  repitiendo parámetros por índice. No toca cadenas, `$tag$…$tag$` ni
+  comentarios, ni los operadores jsonb `?|` y `?&`.
+- Las inserciones masivas imprimían `TURBO INSERT` en stdout en cada llamada;
+  ahora esos mensajes solo salen con logs detallados.
+
 ## [v2.1.2] - 2026-12-10
 
 Conexiones bajo demanda: un proceso sin tráfico ya no retiene conexiones, y una
