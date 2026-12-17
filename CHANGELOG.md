@@ -5,6 +5,34 @@ All notable changes to Dbcube binaries will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.1.4] - 2026-12-17
+
+Corrección de seguridad: un nombre de columna ya no puede inyectar SQL. Actualiza
+si tu aplicación pasa alguna vez un nombre de columna que viene del request (un
+filtro de búsqueda, una columna de orden). Solo cambia el query-engine; el
+schema-engine sigue en v2.1.2.
+
+### Query Engine
+#### Security
+- Los nombres de columna con `(` o espacios se copiaban crudos al SQL en WHERE,
+  HAVING, ORDER BY, GROUP BY y JOIN ON, así que `where(filtro.nombre, '=', valor)`
+  con un nombre como `(SELECT ...)` ejecutaba una subconsulta. Ahora esas columnas
+  van siempre entre comillas, parte por parte, y lo que no es una columna llega
+  como un nombre que la base rechaza. Los valores ya iban como parámetros.
+- Los agregados simples que documenta `having()` (`COUNT(*)`, `SUM(tabla.col)`,
+  `COUNT(DISTINCT col)`) siguen funcionando, con un patrón estricto y el
+  argumento también entre comillas.
+- El tipo y el operador de los JOIN, y la dirección de ORDER BY, se validan en el
+  motor contra una lista fija.
+- SQLite usa backticks: con comillas dobles, un nombre desconocido se leía como
+  texto y no daba error.
+
+#### Changed
+- Pasar una expresión SQL como columna de WHERE, ORDER BY o GROUP BY (por ejemplo
+  `where('LOWER(email)', ...)`) ahora da error de columna desconocida. Para eso,
+  usa `db.raw()` con parámetros. `select()` y `selectRaw()` siguen aceptando
+  expresiones: no los armes con datos del request.
+
 ## [v2.1.3] - 2026-12-14
 
 SQL crudo con `?` y `$1` en todas las bases, y el motor deja de imprimir su
