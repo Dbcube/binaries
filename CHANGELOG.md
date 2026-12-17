@@ -5,6 +5,26 @@ All notable changes to Dbcube binaries will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.1.5] - 2026-12-17
+
+Corrección de seguridad para MongoDB: los datos del request ya no pueden actuar
+como operador. Actualiza si usas Dbcube con MongoDB. Solo cambia el query-engine;
+el schema-engine sigue en v2.1.2.
+
+### Query Engine
+#### Security
+- Un objeto como `{ "$ne": null }` en un valor de `where()` actuaba como operador
+  y podía hacer coincidir cualquier documento. Ahora los operadores dentro de
+  valores, listas y objetos anidados dan error, y la igualdad usa `$eq`.
+- `$where` y `$expr` como nombre de columna se ejecutaban en el servidor. Ahora se
+  rechazan en `where()`, `orderBy()` y `sum/avg/max/min`.
+- Los valores que devuelve el motor (`$oid`, fechas, números, binarios) siguen
+  sirviendo en la consulta siguiente: `where('_id', '=', fila._id)`.
+
+#### Changed
+- Pasar un operador a propósito, por ejemplo `where('age', '=', { $gt: 30 })`,
+  ahora da error. Usa los operadores del builder o `raw()`.
+
 ## [v2.1.4] - 2026-12-17
 
 Corrección de seguridad: un nombre de columna ya no puede inyectar SQL. Actualiza
