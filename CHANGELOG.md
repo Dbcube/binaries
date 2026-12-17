@@ -5,6 +5,29 @@ All notable changes to Dbcube binaries will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v2.1.6] - 2026-12-17
+
+Una condición sin valor ahora da error en vez de desaparecer. Actualiza en todas
+las bases: antes, un valor que faltaba podía hacer que `delete()` vaciara la
+tabla. Solo cambia el query-engine; el schema-engine sigue en v2.1.2.
+
+### Query Engine
+#### Fixed
+- En PostgreSQL, MySQL y SQLite, un `where` con valor `undefined`, `null` o una
+  lista vacía se descartaba y la consulta corría sin él:
+  `where('id', '=', undefined).delete()` borraba todas las filas. Ahora `where`,
+  `orWhere` y `having` dan error en ese caso, también dentro de grupos y de
+  transacciones.
+- Un `update()` o `delete()` cuyo WHERE queda sin condiciones (por ejemplo un
+  `whereGroup()` vacío) da error en vez de afectar a todas las filas.
+- MongoDB tiene las mismas comprobaciones, salvo `where(col, '=', null)`, que allí
+  es válido: coincide con campos nulos o ausentes.
+
+#### Changed
+- Un filtro opcional escrito como `where('status', '=', req.query.status)` ahora
+  falla si falta el valor. Agrega la condición solo cuando haya valor, y usa
+  `whereNull()` para comparar con NULL.
+
 ## [v2.1.5] - 2026-12-17
 
 Corrección de seguridad para MongoDB: los datos del request ya no pueden actuar
